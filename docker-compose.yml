@@ -1,0 +1,54 @@
+version: '3.9'
+services:
+  app:
+    build: 
+      context: .
+      dockerfile: dockerfile.springboot
+    container_name: portfolio-app
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+      # - redis
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/portfolio
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PORT: 6379
+
+  react-app:
+    build:
+      context: .
+      dockerfile: dockerfile.frontend
+    container_name: portfolio-react
+    ports:
+      - "3000:3000"
+    depends_on:
+      - app
+    environment:
+      - HOST=0.0.0.0
+    restart: unless-stopped
+
+  db:
+    image: postgres:15
+    container_name: portfolio-db
+    restart: always
+    environment:
+      POSTGRES_DB: portfolio
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  # redis:
+  #   image: redis:7
+  #   container_name: portfolio-redis
+  #   restart: always
+  #   ports:
+  #     - "6379:6379"
+
+volumes:
+  db_data:

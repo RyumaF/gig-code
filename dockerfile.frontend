@@ -1,0 +1,17 @@
+# 開発用（ホットリロードあり）
+FROM node:18-alpine
+
+WORKDIR /app
+
+# ファイルをコピー
+COPY ./front-end/ ./
+
+# 依存関係をインストール
+RUN npm ci
+
+# ポートを開放
+EXPOSE 3000
+
+# 開発サーバー起動
+# CMD ["npm", "start"]
+CMD ["npm", "start", "--", "--host", "0.0.0.0"]
